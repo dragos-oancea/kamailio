@@ -105,6 +105,10 @@ static int mod_init(void)
 		LM_WARN("sctp unsupported socket options: %s\n", tmp);
 	}
 
+	/* fix the values set via modparam, the cfg framework checks the limits
+	 * only for runtime changes */
+	sctp_options_check();
+
 	if(sctp_register_cfg()) {
 		LOG(L_CRIT, "could not register the sctp configuration\n");
 		return -1;

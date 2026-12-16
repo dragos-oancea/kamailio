@@ -188,23 +188,29 @@ void sctp_options_check()
 	W_OPT_NSCTP(assoc_reuse);
 	W_OPT_NSCTP(max_assocs);
 #else /* USE_SCTP */
-	if(sctp_default_cfg.send_retries > MAX_SCTP_SEND_RETRIES) {
+	if((int)sctp_default_cfg.send_retries < 0) {
+		WARN("sctp: invalid sctp_send_retries (%d), setting it to 0\n",
+				(int)sctp_default_cfg.send_retries);
+		sctp_default_cfg.send_retries = 0;
+	} else if(sctp_default_cfg.send_retries > MAX_SCTP_SEND_RETRIES) {
 		WARN("sctp: sctp_send_retries too high (%d), setting it to %d\n",
 				sctp_default_cfg.send_retries, MAX_SCTP_SEND_RETRIES);
 		sctp_default_cfg.send_retries = MAX_SCTP_SEND_RETRIES;
 	}
-#ifndef CONN_REUSE
+#ifndef SCTP_CONN_REUSE
 	if(sctp_default_cfg.assoc_tracking || sctp_default_cfg.assoc_reuse) {
 		WARN("sctp_options: assoc_tracking and assoc_reuse support cannnot"
-			 " be enabled (CONN_REUSE support not compiled-in)\n");
+			 " be enabled (SCTP_CONN_REUSE support not compiled-in)\n");
 		sctp_default_cfg.assoc_tracking = 0;
 		sctp_default_cfg.assoc_reuse = 0;
 	}
-#else  /* CONN_REUSE */
+#else  /* SCTP_CONN_REUSE */
 	if(sctp_default_cfg.assoc_reuse && sctp_default_cfg.assoc_tracking == 0) {
-		sctp_default_cfg.assoc_tracking = 1;
+		/* assoc_reuse is on by default and does nothing without tracking */
+		INFO("sctp: assoc_tracking is off, turning off assoc_reuse too\n");
+		sctp_default_cfg.assoc_reuse = 0;
 	}
-#endif /* CONN_REUSE */
+#endif /* SCTP_CONN_REUSE */
 #endif /* USE_SCTP */
 }
 
