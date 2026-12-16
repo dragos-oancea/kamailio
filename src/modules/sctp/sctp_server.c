@@ -1981,6 +1981,7 @@ int init_sctp()
 	ret = 0;
 	if(INIT_SCTP_STATS() != 0) {
 		ERR("sctp init: failed to initialize sctp stats\n");
+		ret = -1;
 		goto error;
 	}
 	/* sctp options must be initialized before  calling this function */
