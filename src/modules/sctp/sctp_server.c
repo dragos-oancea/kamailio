@@ -1033,7 +1033,7 @@ static gen_lock_t *sctp_con_id_h_lock = 0;
 static gen_lock_t *sctp_con_assoc_h_lock = 0;
 static gen_lock_t *sctp_con_addr_h_lock = 0;
 #define LOCK_SCTP_ID_H(h) lock_get(sctp_con_id_h_lock)
-#define UNLOCK_SCTP_ID_H(h) lock_release(sctp_con_id_hlock)
+#define UNLOCK_SCTP_ID_H(h) lock_release(sctp_con_id_h_lock)
 #define LOCK_SCTP_ASSOC_H(h) lock_get(sctp_con_assoc_h_lock)
 #define UNLOCK_SCTP_ASSOC_H(h) lock_release(sctp_con_assoc_h_lock)
 #define LOCK_SCTP_ADDR_H(h) lock_get(sctp_con_addr_h_lock)
