@@ -344,7 +344,10 @@ int sctp_get_cfg_from_sock(int s, struct cfg_group_sctp *cfg)
 			   &optlen, "SCTP_PEER_ADDR_PARAMS")
 			== 0) {
 		/* success => hack to set the "default" values*/
-		cfg->hbinterval = pp.spp_hbinterval;
+		if(pp.spp_flags & SPP_HB_DISABLE)
+			cfg->hbinterval = -1; /* heartbeats disabled */
+		else
+			cfg->hbinterval = pp.spp_hbinterval;
 		cfg->pathmaxrxt = pp.spp_pathmaxrxt;
 	}
 #endif /* SCTP_PEER_ADDR_PARAMS */
@@ -696,12 +699,12 @@ static int sctp_init_sock_opt_common(int s, int af)
 	pp.spp_hbinterval = cfg_get(sctp, sctp_cfg, hbinterval);
 	pp.spp_pathmaxrxt = cfg_get(sctp, sctp_cfg, pathmaxrxt);
 	if(pp.spp_hbinterval || pp.spp_pathmaxrxt) {
-		if(pp.spp_hbinterval > 0)
-			pp.spp_flags = SPP_HB_ENABLE;
-		else if(pp.spp_hbinterval == -1) {
+		/* spp_hbinterval is unsigned, check for -1 (disabled) first */
+		if((int)pp.spp_hbinterval == -1) {
 			pp.spp_flags = SPP_HB_DISABLE;
 			pp.spp_hbinterval = 0;
-		}
+		} else if(pp.spp_hbinterval > 0)
+			pp.spp_flags = SPP_HB_ENABLE;
 #ifdef __OS_linux
 		if(pp.spp_pathmaxrxt) {
 			/* hack to work on linux, pathmaxrxt is set only if
